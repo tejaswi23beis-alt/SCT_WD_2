@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stylish Stopwatch</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('https://images.pexels.com/photos/36351/the-eleventh-hour-disaster-alarm-clock-clock.jpg?cs=srgb&dl=pexels-pixabay-36351.jpg&fm=jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: white;
+    }
+
+    .stopwatch {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      text-align: center;
+      width: 320px;
+      backdrop-filter: blur(6px);
+    }
+
+    .time {
+      font-size: 48px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .buttons button {
+      margin: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+
+    .start { background-color: #27ae60; color: white; }
+    .pause { background-color: #f39c12; color: white; }
+    .reset { background-color: #e74c3c; color: white; }
+    .lap { background-color: #2980b9; color: white; }
+
+    .buttons button:hover {
+      transform: scale(1.05);
+      opacity: 0.95;
+    }
+
+    .laps {
+      margin-top: 20px;
+      max-height: 150px;
+      overflow-y: auto;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .laps li {
+      font-size: 16px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    @media (max-width: 400px) {
+      .stopwatch {
+        width: 90%;
+        padding: 20px;
+      }
+
+      .time {
+        font-size: 36px;
+      }
+
+      .buttons button {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <div class="time" id="display">00:00:00.00</div>
+    <div class="buttons">
+      <button class="start" onclick="start()">Start</button>
+      <button class="pause" onclick="pause()">Pause</button>
+      <button class="reset" onclick="reset()">Reset</button>
+      <button class="lap" onclick="lap()">Lap</button>
+    </div>
+    <ul class="laps" id="laps"></ul>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let isRunning = false;
+
+    function timeToString(time) {
+      let diff = new Date(time);
+      let hours = diff.getUTCHours().toString().padStart(2, '0');
+      let minutes = diff.getUTCMinutes().toString().padStart(2, '0');
+      let seconds = diff.getUTCSeconds().toString().padStart(2, '0');
+      let milliseconds = Math.floor(diff.getUTCMilliseconds() / 10).toString().padStart(2, '0');
+      return `${hours}:${minutes}:${seconds}.${milliseconds}`;
+    }
+
+    function print(txt) {
+      document.getElementById('display').innerHTML = txt;
+    }
+
+    function start() {
+      if (!isRunning) {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          print(timeToString(elapsedTime));
+        }, 10);
+        isRunning = true;
+      }
+    }
+
+    function pause() {
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+      }
+    }
+
+    function reset() {
+      clearInterval(timerInterval);
+      print("00:00:00.00");
+      elapsedTime = 0;
+      isRunning = false;
+      document.getElementById('laps').innerHTML = "";
+    }
+
+    function lap() {
+      if (isRunning) {
+        const lapTime = timeToString(elapsedTime);
+        const lapList = document.getElementById('laps');
+        const li = document.createElement('li');
+        li.textContent = `Lap ${lapList.children.length + 1}: ${lapTime}`;
+        lapList.appendChild(li);
+      }
+    }
+  </script>
+
+</body>
+</html>
